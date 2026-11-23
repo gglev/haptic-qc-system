@@ -85,6 +85,18 @@ public final class Checks {
             check(calculate(data, directory).get("summary").equals(summary), "Порядок проверок не меняет сводку");
             check(ResponseRules.parseTime("2026-11-19T07:00:00.123456789Z")
                     .equals(ResponseRules.parseTime("2026-11-19T07:00:00.123456Z")), "Точность времени как в Python");
+            check(ResponseRules.parseTime("2026-11-03T10:01:00+0300")
+                    .equals(ResponseRules.parseTime("2026-11-03T07:01:00Z")), "Положительный пояс без двоеточия");
+            check(ResponseRules.parseTime("2026-11-03T10:01:00-0330")
+                    .equals(ResponseRules.parseTime("2026-11-03T13:31:00Z")), "Отрицательный пояс без двоеточия");
+            data = input("batch.json");
+            data.getAsJsonArray("test_runs").get(0).getAsJsonObject()
+                    .addProperty("started_at", "2026-11-03T10:01:00+0300");
+            JsonObject expected = input("expected_result.json");
+            expected.getAsJsonArray("test_runs").get(0).getAsJsonObject()
+                    .addProperty("started_at", "2026-11-03T10:01:00+0300");
+            check(calculate(data, directory).equals(expected),
+                    "Пример из рецензии: часовой пояс без двоеточия");
             check(ResponseRules.compareText("\uE000", "\uD83D\uDE00") < 0, "Сравнение кодовых точек Unicode");
 
             data = input("batch.json");

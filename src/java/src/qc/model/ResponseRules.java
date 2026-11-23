@@ -43,6 +43,11 @@ public final class ResponseRules {
             // Время с пробелом вместо T принимается и в Python.
             String normalized = value.length() > 10 && value.charAt(10) == ' '
                     ? value.substring(0, 10) + "T" + value.substring(11) : value;
+            // Часовой пояс +0300 приводим к виду +03:00.
+            if (normalized.matches(".*[+-][0-9]{4}$")) {
+                int position = normalized.length() - 2;
+                normalized = normalized.substring(0, position) + ":" + normalized.substring(position);
+            }
             OffsetDateTime time = OffsetDateTime.parse(normalized);
             if (time.getYear() < 1 || time.getYear() > 9999) {
                 throw new IllegalArgumentException("Год проверки должен быть от 1 до 9999");

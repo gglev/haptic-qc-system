@@ -46,6 +46,10 @@ def run_comparison(python_file, java_directory):
         data = copy.deepcopy(repeated)
         data['test_runs'][1]['started_at'], data['test_runs'][3]['started_at'] = times
         cases.append(('порядок времени ' + str(times), data))
+    for timestamp in ('2026-11-03T10:01:00+0300', '2026-11-03T10:01:00-0330'):
+        data = copy.deepcopy(base)
+        data['test_runs'][0]['started_at'] = timestamp
+        cases.append(('часовой пояс без двоеточия ' + timestamp, data))
     randomizer = random.Random(20261120)
     for i in range(60):
         data = copy.deepcopy(repeated if i % 2 else base)
